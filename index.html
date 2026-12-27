@@ -14,7 +14,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mouse+Memoirs&family=Work+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
-<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="js/monsters.js"><link rel="modulepreload" href="js/logo.js"><link rel="modulepreload" href="js/porudzbina.js"><link rel="modulepreload" href="js/podesavanja.js">
+<script>document.documentElement.classList.add('js');setTimeout(function(){var h=document.documentElement;if(!h.classList.contains('spremno')){h.classList.add('spremno');var u=document.querySelector('.ucitavanje');u&&u.classList.add('gotovo')}},7000)</script>
 </head>
 <body>
 <div class="ucitavanje" aria-hidden="true"><div class="u-logo" data-logo></div></div>
@@ -38,21 +39,21 @@
     <div class="dugmad"><a href="#ukusi" class="dugme zuto">Izaberi ukus</a><a href="#roditelji" class="dugme linija">Šta je unutra</a></div>
   </div>
   <div class="podijum" aria-hidden="true">
-    <div class="stub s1" data-lik="jabuka"><img src="assets/rolnica-jabuka.png" alt=""></div>
-    <div class="stub s2" data-lik="kajsija"><img src="assets/rolnica-kajsija.png" alt=""></div>
-    <div class="stub s3" data-lik="sljiva"><img src="assets/rolnica-sljiva.png" alt=""></div>
+    <div class="stub s1" data-lik="jabuka"><img src="assets/rolnica-jabuka.webp" alt=""></div>
+    <div class="stub s2" data-lik="kajsija"><img src="assets/rolnica-kajsija.webp" alt=""></div>
+    <div class="stub s3" data-lik="sljiva"><img src="assets/rolnica-sljiva.webp" alt=""></div>
   </div>
 </section>
 
 <section class="ukusi" id="ukusi" data-ukus="sljiva" aria-roledescription="karusel" aria-label="Ukusi" tabindex="-1">
   <h2 class="naslov-ukusa" aria-live="polite"><span class="rec leva"><b>ŠLJiVA &amp;</b></span> <span class="rec desna"><b>BRAUNi</b></span></h2>
   <div class="rolnice" aria-hidden="true">
-    <img class="rol" data-za="sljiva" src="assets/rolnica-sljiva.png" alt="">
-    <img class="rol" data-za="jabuka" src="assets/rolnica-jabuka.png" alt="">
-    <img class="rol" data-za="kajsija" src="assets/rolnica-kajsija.png" alt="">
-    <img class="rol m1" data-za="miks" src="assets/rolnica-jabuka.png" alt="">
-    <img class="rol m2" data-za="miks" src="assets/rolnica-kajsija.png" alt="">
-    <img class="rol m3" data-za="miks" src="assets/rolnica-sljiva.png" alt="">
+    <img class="rol" data-za="sljiva" src="assets/rolnica-sljiva.webp" alt="">
+    <img class="rol" data-za="jabuka" src="assets/rolnica-jabuka.webp" alt="">
+    <img class="rol" data-za="kajsija" src="assets/rolnica-kajsija.webp" alt="">
+    <img class="rol m1" data-za="miks" src="assets/rolnica-jabuka.webp" alt="">
+    <img class="rol m2" data-za="miks" src="assets/rolnica-kajsija.webp" alt="">
+    <img class="rol m3" data-za="miks" src="assets/rolnica-sljiva.webp" alt="">
   </div>
   <div class="tocak" aria-hidden="true"></div>
   <p class="opis"></p>
@@ -92,11 +93,25 @@
 <section class="porudzbina" id="porudzbina">
   <h2>KOJU KUTiJU OTVARAŠ PRVU?</h2>
   <div class="kutije"></div>
-  <div class="korpa">
-    <p class="poruka" aria-live="polite"></p>
-    <a class="dugme plavo" id="posalji" href="https://ig.me/m/frully_rs" target="_blank" rel="noopener">Poruči u DM</a>
-    <p class="napomena">Porudžbine primamo u porukama na Instagramu. Tekst se kopira sam, samo ga nalepi.</p>
-  </div>
+  <form class="korpa" novalidate>
+    <div class="k-pregled" aria-live="polite">
+      <ul class="k-lista"></ul>
+      <p class="k-ukupno"></p>
+      <p class="g-korpa" role="alert"></p>
+    </div>
+    <div class="k-polja">
+      <label class="polje p-ime"><span>Ime i prezime</span><input name="ime" autocomplete="name" maxlength="80" aria-describedby="g-ime"><small id="g-ime" role="alert"></small></label>
+      <label class="polje p-telefon"><span>Telefon</span><input name="telefon" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" aria-describedby="g-telefon"><small id="g-telefon" role="alert"></small></label>
+      <label class="polje p-adresa"><span>Ulica i broj</span><input name="adresa" autocomplete="street-address" maxlength="120" aria-describedby="g-adresa"><small id="g-adresa" role="alert"></small></label>
+      <label class="polje p-posta"><span>Poštanski broj</span><input name="posta" inputmode="numeric" autocomplete="postal-code" maxlength="5" aria-describedby="g-posta"><small id="g-posta" role="alert"></small></label>
+      <label class="polje p-mesto"><span>Mesto</span><input name="mesto" autocomplete="address-level2" maxlength="60" aria-describedby="g-mesto"><small id="g-mesto" role="alert"></small></label>
+      <label class="polje p-napomena"><span>Napomena, ako je imaš</span><textarea name="napomena" rows="2" maxlength="400"></textarea></label>
+      <input class="zamka" name="sajt" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="dugme plavo posalji">Pripremi porudžbinu</button>
+      <p class="napomena">Cenu i isporuku potvrđujemo pre slanja.</p>
+    </div>
+  </form>
+  <div class="ishod" hidden></div>
 </section>
 </main>
 

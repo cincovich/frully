@@ -1,5 +1,6 @@
 import { LOGO_W, LOGO_Y } from './logo.js';
 import { monster, vocka, ikona, okice } from './monsters.js';
+import { postaviPorudzbinu } from './porudzbina.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -81,7 +82,7 @@ $('.izbor').addEventListener('click', e => {
   if (s) pomeri(s);
 });
 addEventListener('keydown', e => {
-  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.target.closest?.('input,textarea')) return;
   const r = ukusi.getBoundingClientRect();
   if (r.top < innerHeight / 2 && r.bottom > innerHeight / 2) pomeri(e.key === 'ArrowRight' ? 1 : -1);
 });
@@ -102,7 +103,7 @@ const KUTIJA = {
   miks: { bg: '#f8da48', tamno: '#dcb51e', l1: '#2650b0', l2: '#2650b0', t: '#dd552b', red: ['MiX', ''], sara: ['kajsija', '#dd552b'] },
 };
 const ugnezdi = (k, x, y, w) => monster(k, { bare: true, attrs: `x="${x}" y="${y}" width="${w}" height="${w * 500 / 440}"` });
-const slika = (k, x, w) => `<image href="assets/rolnica-${k}.png" x="${x}" y="158" width="${w}" height="150" preserveAspectRatio="none"/>`;
+const slika = (k, x, w) => `<image href="assets/rolnica-${k}.webp" x="${x}" y="158" width="${w}" height="150" preserveAspectRatio="none"/>`;
 function kutija(u) {
   const k = KUTIJA[u], mali = u === 'kajsija';
   const rol = u === 'miks' ? slika('sljiva', 38, 40) + slika('jabuka', 74, 40) + slika('kajsija', 108, 40) : slika(u, 33, 60) + slika(u, 91, 60);
@@ -120,7 +121,6 @@ function kutija(u) {
   <text x="38" y="384" font-size="17" fill="${u === 'miks' ? '#2650b0' : k.bg}">6 ROLNiCA | 180 G</text></g>
   ${likovi}</svg>`;
 }
-const korpa = { sljiva: 0, jabuka: 0, kajsija: 0, miks: 0 };
 $('.kutije').innerHTML = REDOSLED.map(u => `<div class="kutija" data-u="${u}"><button class="omot" data-d="1" aria-label="Dodaj kutiju: ${UKUSI[u].ime}">${kutija(u)}</button><div class="brojac"><button data-d="-1" aria-label="Manje: ${UKUSI[u].ime}">−</button><output aria-label="Broj kutija">0</output><button data-d="1" aria-label="Više: ${UKUSI[u].ime}">+</button></div></div>`).join('');
 
 function skok(el, visina = 40) {
@@ -132,27 +132,16 @@ function skok(el, visina = 40) {
     el.style.translate = `0 ${-(v * s - g * s * s / 2)}px`; requestAnimationFrame(kadar);
   })(performance.now());
 }
-const tekst = () => {
-  const st = REDOSLED.filter(u => korpa[u]).map(u => `${korpa[u]} × ${UKUSI[u].ime}`);
-  return st.length ? `Zdravo, želim da poručim: ${st.join(', ')}.` : '';
-};
-function osvezi() {
-  $$('.kutija').forEach(k => { $('output', k).textContent = korpa[k.dataset.u]; });
-  $('.poruka').textContent = tekst() || 'Dodirni kutiju da je dodaš u porudžbinu.';
-}
-function dodaj(u, d) {
-  korpa[u] = clamp(korpa[u] + d, 0, 20); osvezi();
-  if (d > 0) skok($(`.kutija[data-u=${u}] .omot`), 34);
-}
+const porudzbina = postaviPorudzbinu({ REDOSLED, UKUSI, MAX: 20, naPromenu: korpa => $$('.kutija').forEach(k => { $('output', k).textContent = korpa[k.dataset.u]; }) });
+function dodaj(u, d) { if (porudzbina.promeni(u, d) > 0) skok($(`.kutija[data-u=${u}] .omot`), 34); }
 $('.kutije').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) dodaj(b.closest('.kutija').dataset.u, +b.dataset.d); });
 $('[data-u-korpu]').addEventListener('click', () => { const u = trenutni(); setTimeout(() => dodaj(u, 1), mirno ? 0 : 900); });
-$('#posalji').addEventListener('click', () => { const t = tekst(); if (t) navigator.clipboard?.writeText(t).catch(() => {}); });
-osvezi();
 
 /* ---------- od voća do rolnice ---------- */
 const scena = $('.scena'), nast = $('.nastanak'), koraci = $$('.korak');
-let G, SC = null;
+let G, SC = null, zadnjeP = -1;
 function postaviScenu() {
+  zadnjeP = -1;
   const usko = scena.clientWidth < scena.clientHeight * 1.35;
   const W = usko ? 620 : 1150, H = usko ? 600 : 460;
   G = { W, H, y: H - (usko ? 84 : 62), a: usko ? 50 : 120, L: usko ? 480 : 850, t: usko ? 42 : 50, usko, m: usko ? 200 : 238 };
@@ -181,6 +170,7 @@ function naKori(u, off, s) {
   return [c + r * Math.cos(al), y - R + r * Math.sin(al)];
 }
 function crtaj(p) {
+  if (p === zadnjeP) return; zadnjeP = p;
   const { W, y, a, L, t } = G;
   const susi = glatko(deo(p, .2, .44)), spljosti = glatko(deo(p, .44, .54)), motaj = glatko(deo(p, .72, .97));
   SC.voce.forEach((g, i) => {
@@ -192,7 +182,7 @@ function crtaj(p) {
   const s = motaj * L, sir = glatko(deo(p, .48, .57));
   let d = '';
   if (sir > 0) {
-    const m = a + L / 2, od = m - L / 2 * sir, ddo = m + L / 2 * sir, n = 420;
+    const m = a + L / 2, od = m - L / 2 * sir, ddo = m + L / 2 * sir, n = G.usko ? 200 : 420;
     for (let i = 0; i <= n; i++) { const [x, yy] = naKori(od + (ddo - od) * i / n, 8, s); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + yy.toFixed(1); }
   }
   SC.k1.setAttribute('d', d); SC.k2.setAttribute('d', d);
@@ -220,7 +210,7 @@ function skrol() {
 postaviScenu(); crtaj(0);
 addEventListener('scroll', skrol, { passive: true });
 let sirinaPre = innerWidth;
-addEventListener('resize', () => { if (innerWidth !== sirinaPre) { sirinaPre = innerWidth; postaviScenu(); prati(); } skrol(); });
+addEventListener('resize', () => { if (innerWidth !== sirinaPre || G.usko !== (scena.clientWidth < scena.clientHeight * 1.35)) { sirinaPre = innerWidth; postaviScenu(); prati(); } skrol(); });
 
 /* ---------- roditelji ---------- */
 $('.profesor').innerHTML = monster('sljiva', { bare: true, monokl: true });
@@ -235,12 +225,14 @@ prati();
 let mx = null, my = 0, gleda = false;
 function gledaj() {
   gleda = false; if (mx === null) return;
-  uKadru.forEach(c => $$(':scope .oko', c).forEach(o => {
-    const m = o.getScreenCTM(); if (!m) return;
-    const { x, y, r } = o.dataset, t = new DOMPoint(mx, my).matrixTransform(m.inverse());
-    const dx = t.x - x, dy = t.y - y, l = Math.hypot(dx, dy) || 1, k = Math.min(r * .4, l * .3);
-    $('.zenica', o).style.transform = `translate(${(dx / l * k).toFixed(1)}px,${(dy / l * k).toFixed(1)}px)`;
+  const novo = []; // prvo sva merenja, pa upisi, da se raspored ne računa za svako oko posebno
+  uKadru.forEach(c => c._oci ??= $$('.oko', c).map(o => ({ o, z: $('.zenica', o), x: +o.dataset.x, y: +o.dataset.y, r: +o.dataset.r })));
+  uKadru.forEach(c => c._oci.forEach(({ o, z, x, y, r }) => {
+    const m = o.getScreenCTM(); if (!m || !m.a && !m.b) return;
+    const t = new DOMPoint(mx, my).matrixTransform(m.inverse()), dx = t.x - x, dy = t.y - y, l = Math.hypot(dx, dy) || 1, k = Math.min(r * .4, l * .3);
+    novo.push([z, `translate(${(dx / l * k).toFixed(1)}px,${(dy / l * k).toFixed(1)}px)`]);
   }));
+  novo.forEach(([z, t]) => { z.style.transform = t; });
 }
 const pogled = e => { mx = e.clientX; my = e.clientY; if (!gleda) { gleda = true; requestAnimationFrame(gledaj); } };
 addEventListener('pointermove', pogled, { passive: true }); addEventListener('pointerdown', pogled, { passive: true });
